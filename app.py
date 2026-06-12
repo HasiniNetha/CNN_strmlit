@@ -3,9 +3,9 @@ from PIL import Image
 
 from utils.predict import predict_weather
 
-# ===================================
+# =====================================
 # PAGE CONFIG
-# ===================================
+# =====================================
 
 st.set_page_config(
     page_title="AI Weather Vision",
@@ -13,85 +13,72 @@ st.set_page_config(
     layout="wide"
 )
 
-# ===================================
+# =====================================
 # CUSTOM CSS
-# ===================================
+# =====================================
 
 st.markdown("""
 <style>
 
-.main {
-    background-color: #f8fafc;
-}
-
-.hero {
+.main-header {
     background: linear-gradient(
         135deg,
-        #3B82F6,
+        #2563EB,
         #06B6D4
     );
-    padding: 2rem;
+    padding: 30px;
     border-radius: 20px;
     text-align: center;
     color: white;
     margin-bottom: 25px;
 }
 
-.hero h1{
-    font-size: 3rem;
-    margin-bottom: 0px;
+.main-header h1{
+    margin:0;
+    font-size: 42px;
 }
 
-.hero p{
-    font-size: 1.1rem;
+.main-header p{
+    margin-top:10px;
+    font-size:18px;
 }
 
-.result-card{
-    background: black;
-    padding: 25px;
-    border-radius: 18px;
-    box-shadow: 0px 4px 12px rgba(0,0,0,0.08);
+.prediction-box{
+    padding:15px;
+    border-radius:15px;
+    background-color:#f8fafc;
 }
 
 .stButton > button{
-    width: 100%;
-    background: linear-gradient(
-        90deg,
-        #2563EB,
-        #06B6D4
-    );
-    color: white;
-    border-radius: 12px;
-    height: 55px;
-    font-size: 18px;
-    font-weight: bold;
-    border: none;
-}
-
-.stButton > button:hover{
-    color: white;
+    width:100%;
+    height:55px;
+    font-size:18px;
+    font-weight:bold;
+    border-radius:12px;
 }
 
 </style>
-""", unsafe_allow_html=True)
+""",
+unsafe_allow_html=True)
 
-# ===================================
+# =====================================
 # HEADER
-# ===================================
+# =====================================
 
 st.markdown("""
-<div class="hero">
-    <h1>🌦️ AI Weather Vision</h1>
-    <p>
-        Upload an image and let our CNN model
-        identify the weather condition.
-    </p>
+<div class="main-header">
+<h1>🌦️ AI Weather Vision</h1>
+<p>
+Upload a weather image and let our CNN model
+identify the weather condition.
+</p>
 </div>
-""", unsafe_allow_html=True)
+""",
+unsafe_allow_html=True)
 
-# ===================================
-# FILE UPLOAD
-# ===================================
+# =====================================
+# FILE UPLOADER
+# =====================================
 
 uploaded_file = st.file_uploader(
     "📤 Upload Weather Image",
@@ -100,135 +87,138 @@ uploaded_file = st.file_uploader(
 
 if uploaded_file:
 
-    image = Image.open(uploaded_file)
+    try:
 
-    col1, col2 = st.columns([1.2, 1])
+        img = Image.open(uploaded_file)
 
-    with col1:
+        col1, col2 = st.columns([1.2,1])
 
-        st.image(
-            image,
-            caption="Uploaded Image",
-            use_container_width=True
-        )
+        with col1:
 
-    with open(
-        "temp_image.jpg",
-        "wb"
-    ) as f:
+            st.image(
+                img,
+                caption="Uploaded Image",
+                width=500
+            )
 
-        f.write(
-            uploaded_file.getbuffer()
-        )
+        with open(
+            "temp_image.jpg",
+            "wb"
+        ) as f:
 
-    with col2:
+            f.write(
+                uploaded_file.getbuffer()
+            )
 
-        st.markdown("""
-        <div class="result-card">
-        <h3>🔍 Weather Analysis</h3>
-        <p>
-        Click Predict to analyze the image.
-        </p>
-        </div>
-        """,
-        unsafe_allow_html=True)
+        with col2:
 
-        predict_btn = st.button(
-            "🚀 Predict Weather"
-        )
+            st.subheader(
+                "🔍 Weather Analysis"
+            )
 
-    if predict_btn:
+            st.write(
+                "Click Predict to classify the image."
+            )
 
-        label, confidence = predict_weather(
-            "temp_image.jpg"
-        )
+            predict_btn = st.button(
+                "🚀 Predict Weather"
+            )
 
-        icons = {
+        if predict_btn:
 
-            "Cloudy": "☁️",
-            "Rainy": "🌧️",
-            "Shine": "☀️",
-            "Sunrise": "🌅"
-        }
+            with st.spinner(
+                "Analyzing Image..."
+            ):
 
-        descriptions = {
+                label, confidence = predict_weather(
+                    "temp_image.jpg"
+                )
 
-            "Cloudy":
-            "Sky appears covered with clouds.",
+            icons = {
 
-            "Rainy":
-            "Rainfall conditions detected.",
+                "Cloudy":"☁️",
+                "Rainy":"🌧️",
+                "Shine":"☀️",
+                "Sunrise":"🌅"
+            }
 
-            "Shine":
-            "Bright and sunny weather detected.",
+            descriptions = {
 
-            "Sunrise":
-            "Beautiful sunrise scene detected."
-        }
+                "Cloudy":
+                "Sky covered with clouds.",
 
-        st.divider()
+                "Rainy":
+                "Rainfall conditions detected.",
 
-        st.markdown("""
-        <div class="result-card">
-        """,
-        unsafe_allow_html=True)
+                "Shine":
+                "Bright sunny weather.",
 
-        st.subheader("📊 Prediction Result")
+                "Sunrise":
+                "Sunrise scene detected."
+            }
 
-        st.markdown(
-            f"""
-            ## {icons.get(label,'🌦️')} {label}
-            """
-        )
+            st.divider()
 
-        st.metric(
-            "Confidence Score",
-            f"{confidence*100:.2f}%"
-        )
-
-        st.progress(
-            float(confidence)
-        )
-
-        st.info(
-            descriptions.get(label)
-        )
-
-        st.markdown("""
-        </div>
-        """,
-        unsafe_allow_html=True)
-
-        if confidence > 0.85:
+            st.subheader(
+                "📊 Prediction Result"
+            )
 
             st.success(
-                "High confidence prediction."
+                f"{icons.get(label,'🌦️')} {label}"
             )
 
-        elif confidence > 0.60:
-
-            st.warning(
-                "Moderate confidence prediction."
+            st.metric(
+                "Confidence",
+                f"{confidence*100:.2f}%"
             )
 
-        else:
-
-            st.error(
-                "Low confidence prediction."
+            st.progress(
+                float(confidence)
             )
+
+            st.info(
+                descriptions.get(
+                    label,
+                    "Weather condition identified."
+                )
+            )
+
+            if confidence > 0.90:
+
+                st.success(
+                    "Very High Confidence Prediction"
+                )
+
+            elif confidence > 0.70:
+
+                st.warning(
+                    "Moderate Confidence Prediction"
+                )
+
+            else:
+
+                st.error(
+                    "Low Confidence Prediction"
+                )
+
+    except Exception as e:
+
+        st.error(
+            f"Error processing image: {e}"
+        )
 
 else:
 
     st.info(
-        "Upload an image to begin."
+        "Upload an image to start."
     )
 
-# ===================================
+# =====================================
 # FOOTER
-# ===================================
+# =====================================
 
 st.markdown("---")
 
 st.caption(
-    "Powered by CNN + MobileNetV2 Transfer Learning"
+    "Powered by MobileNetV2 Transfer Learning"
 )

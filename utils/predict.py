@@ -2,7 +2,6 @@ import pickle
 import numpy as np
 
 from tensorflow.keras.models import load_model
-
 from tensorflow.keras.preprocessing import image
 
 model = load_model(
@@ -25,24 +24,28 @@ def predict_weather(img_path):
 
     img_array = image.img_to_array(img)
 
-    img_array = img_array / 255.0
+    img_array = img_array.astype(
+        "float32"
+    ) / 255.0
 
     img_array = np.expand_dims(
         img_array,
         axis=0
     )
 
-    pred = model.predict(
+    prediction = model.predict(
         img_array,
         verbose=0
     )
 
-    idx = np.argmax(pred)
+    idx = np.argmax(
+        prediction
+    )
 
     label = class_names[idx]
 
     confidence = float(
-        pred[0][idx]
+        prediction[0][idx]
     )
 
     return label, confidence
